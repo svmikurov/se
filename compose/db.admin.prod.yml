@@ -1,4 +1,4 @@
-name: se-prod-db
+name: se-db
 
 services:
   admin:

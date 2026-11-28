@@ -1,0 +1,12 @@
+services:
+  nginx:
+    build:
+      context: ./docker/nginx/
+    ports:
+      - 80:80
+    networks:
+      - se-net-db-admin
+    depends_on:
+      se-db-admin:
+        condition: service_started
+    restart: unless-stopped

@@ -1,0 +1,5 @@
+networks:
+  se-net:
+    external: true
+  se-net-db-admin:
+    internal: true
