@@ -1,119 +1,33 @@
-"""Presentation API."""
+from pathlib import Path
 
-import asyncio
-from typing import Literal
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, ValidationError
 
-DEBUG = True
-PRESENTATION_HTML_PATH = 'src/se/entrypoints/api/index.html'
+from .repository import QuestionRepository
+from .service import QuizSession
 
-app = FastAPI(debug=DEBUG)
-
-# 1. База вопросов (в реальном проекте можно загружать из БД или JSON)
-QUESTIONS = [
-    {
-        "id": 1,
-        "text": "Какой протокол работает поверх TCP и обеспечивает двустороннюю связь?",
-        "options": ["HTTP/1.1", "WebSocket", "FTP", "SMTP"],
-        "correct": "WebSocket",
-    },
-    {
-        "id": 2,
-        "text": "Какой тег лучше использовать для кликабельных вариантов ответа?",
-        "options": ["<div>", "<span>", "<button>", "<p>"],
-        "correct": "<button>",
-    },
-    {
-        "id": 3,
-        "text": "Что запрещает const для объекта в JavaScript?",
-        "options": [
-            "Изменение свойств объекта",
-            "Перезапись самой переменной",
-            "Передачу объекта в функцию",
-            "Чтение свойств",
-        ],
-        "correct": "Перезапись самой переменной",
-    },
-]
+app = FastAPI(title='Quiz App')
+BASE_DIR = Path(__file__).resolve().parent
 
 
-# 2. Схемы валидации входящих сообщений через Pydantic
-class AnswerMessage(BaseModel):
-    type: Literal["answer"]
-    question_id: int
-    answer: str
+def get_repository() -> QuestionRepository:
+    return QuestionRepository()
 
 
-# 3. Отдача HTML-страницы (предполагаем, что твой код лежит в index.html)
-@app.get("/")
+@app.get('/', response_class=HTMLResponse)
 async def get_quiz_page():
-    with open(PRESENTATION_HTML_PATH, "r", encoding="utf-8") as f:
-        return HTMLResponse(content=f.read())
+    html_path = BASE_DIR / 'templates' / 'index.html'
+    return html_path.read_text(encoding='utf-8')
 
 
-# 4. Логика WebSocket-викторины
-@app.websocket("/ws")
-async def websocket_quiz(websocket: WebSocket):
+@app.websocket('/ws')
+async def websocket_quiz(
+    websocket: WebSocket,
+    repo: QuestionRepository = Depends(get_repository),  # noqa: B008
+):
     await websocket.accept()
-    score = 0
-
+    session = QuizSession(websocket=websocket, questions=repo.get_all())
     try:
-        for q in QUESTIONS:
-            # Отправляем вопрос клиенту (БЕЗ правильного ответа!)
-            await websocket.send_json({
-                "type": "question",
-                "id": q["id"],
-                "text": q["text"],
-                "options": q["options"],
-            })
-
-            # Ждём валидный ответ именно на текущий вопрос
-            while True:
-                raw_data = await websocket.receive_json()
-
-                try:
-                    msg = AnswerMessage.model_validate(raw_data)
-                except ValidationError:
-                    await websocket.send_json({
-                        "type": "error",
-                        "message": "Некорректный формат данных от клиента",
-                    })
-                    continue
-
-                # Защита от устаревших или поддельных ID вопросов
-                if msg.question_id != q["id"]:
-                    await websocket.send_json({
-                        "type": "error",
-                        "message": "Ожидался ответ на другой вопрос",
-                    })
-                    continue
-
-                break  # Валидный ответ получен, выходим из цикла ожидания
-
-            # Проверяем правильность и обновляем счёт
-            is_correct = msg.answer == q["correct"]
-            if is_correct:
-                score += 1
-
-            await websocket.send_json({
-                "type": "result",
-                "correct": is_correct,
-                "correct_answer": q["correct"],
-                "score": score,
-            })
-
-            # Пауза 1.5 секунды, чтобы игрок успел увидеть подсветку (зелёный/красный)
-            await asyncio.sleep(1.5)
-
-        # Все вопросы пройдены — отправляем финал
-        await websocket.send_json({
-            "type": "finish",
-            "score": score,
-            "total": len(QUESTIONS),
-        })
-
+        await session.run()
     except WebSocketDisconnect:
-        # Клиент закрыл вкладку или потерял сеть — штатно завершаем сессию без ошибок в логах
-        print("Игрок отключился до завершения викторины")
+        print('Игрок отключился до завершения викторины')

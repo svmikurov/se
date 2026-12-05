@@ -1,7 +1,7 @@
 from django.contrib import admin
 
-from . import models
 from ..core.models import SaveModelWithUserMixin
+from . import models
 
 
 @admin.register(models.Translation)
