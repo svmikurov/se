@@ -44,12 +44,10 @@ def test_full_quiz_flow(client: TestClient) -> None:
         # Получаем 1-й вопрос и проверяем, что правильный ответ
         # не утекает на клиент
         q1 = ws.receive_json()
-        assert q1 == {
-            'type': 'question',
-            'id': 1,
-            'text': '2 + 2?',
-            'options': ['3', '4'],
-        }
+        assert q1['type'] == 'question'
+        assert q1['id'] == 1
+        assert q1['text'] == '2 + 2?'
+        assert set(q1['options']) == {'3', '4'}
         assert 'correct' not in q1
 
         # Отправляем правильный ответ

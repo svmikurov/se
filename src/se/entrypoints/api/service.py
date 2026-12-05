@@ -1,4 +1,5 @@
 import asyncio
+import random
 
 from fastapi import WebSocket
 from pydantic import ValidationError
@@ -33,10 +34,13 @@ class QuizSession:
         await self._send_finish()
 
     async def _send_question(self, question: Question) -> None:
+        shuffled_options: list[str] = random.sample(
+            question.options, k=len(question.options)
+        )
         event = QuestionEvent(
             id=question.id,
             text=question.text,
-            options=question.options,
+            options=shuffled_options,
         )
         await self._ws.send_json(event.model_dump())
 
