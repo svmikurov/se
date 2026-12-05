@@ -10,7 +10,7 @@ class Question:
 
 
 class QuestionRepository:
-    def __init__(self):
+    def __init__(self) -> None:
         self._questions = [
             Question(
                 id=1,

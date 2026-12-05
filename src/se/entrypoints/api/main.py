@@ -15,7 +15,7 @@ def get_repository() -> QuestionRepository:
 
 
 @app.get('/', response_class=HTMLResponse)
-async def get_quiz_page():
+async def get_quiz_page() -> str:
     html_path = BASE_DIR / 'templates' / 'index.html'
     return html_path.read_text(encoding='utf-8')
 
@@ -24,7 +24,7 @@ async def get_quiz_page():
 async def websocket_quiz(
     websocket: WebSocket,
     repo: QuestionRepository = Depends(get_repository),  # noqa: B008
-):
+) -> None:
     await websocket.accept()
     session = QuizSession(websocket=websocket, questions=repo.get_all())
     try:

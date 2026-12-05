@@ -14,13 +14,17 @@ from .schemas import (
 
 
 class QuizSession:
-    def __init__(self, websocket: WebSocket, questions: list[Question]):
-        self.ws = websocket
-        self.questions = questions
-        self.score = 0
+    def __init__(
+        self,
+        websocket: WebSocket,
+        questions: list[Question],
+    ) -> None:
+        self._ws = websocket
+        self._questions = questions
+        self._score = 0
 
-    async def run(self):
-        for question in self.questions:
+    async def run(self) -> None:
+        for question in self._questions:
             await self._send_question(question)
             answer_msg = await self._wait_valid_answer(question.id)
             await self._process_answer(question, answer_msg.answer)
@@ -28,17 +32,17 @@ class QuizSession:
 
         await self._send_finish()
 
-    async def _send_question(self, question: Question):
+    async def _send_question(self, question: Question) -> None:
         event = QuestionEvent(
             id=question.id,
             text=question.text,
             options=question.options,
         )
-        await self.ws.send_json(event.model_dump())
+        await self._ws.send_json(event.model_dump())
 
     async def _wait_valid_answer(self, expected_id: int) -> AnswerMessage:
         while True:
-            raw_data = await self.ws.receive_json()
+            raw_data = await self._ws.receive_json()
             try:
                 msg = AnswerMessage.model_validate(raw_data)
             except ValidationError:
@@ -51,22 +55,26 @@ class QuizSession:
 
             return msg
 
-    async def _process_answer(self, question: Question, user_answer: str):
+    async def _process_answer(
+        self,
+        question: Question,
+        user_answer: str,
+    ) -> None:
         is_correct = user_answer == question.correct
         if is_correct:
-            self.score += 1
+            self._score += 1
 
         event = ResultEvent(
             correct=is_correct,
             correct_answer=question.correct,
-            score=self.score,
+            score=self._score,
         )
-        await self.ws.send_json(event.model_dump())
+        await self._ws.send_json(event.model_dump())
 
-    async def _send_finish(self):
-        event = FinishEvent(score=self.score, total=len(self.questions))
-        await self.ws.send_json(event.model_dump())
+    async def _send_finish(self) -> None:
+        event = FinishEvent(score=self._score, total=len(self._questions))
+        await self._ws.send_json(event.model_dump())
 
-    async def _send_error(self, message: str):
+    async def _send_error(self, message: str) -> None:
         event = ErrorEvent(message=message)
-        await self.ws.send_json(event.model_dump())
+        await self._ws.send_json(event.model_dump())
