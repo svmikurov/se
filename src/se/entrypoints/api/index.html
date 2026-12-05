@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Презентация</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 15px; }
+    .question { font-size: 1.3em; margin-bottom: 15px; }
+    .option {
+      display: block; width: 100%; text-align: left;
+      padding: 12px; margin: 8px 0; font-size: 1em;
+      border: 1px solid #ccc; border-radius: 6px;
+      cursor: pointer; background: #fafafa; transition: background 0.15s;
+    }
+    .option:hover:not(:disabled) { background: #eef; }
+    .option:disabled { cursor: default; opacity: 0.75; }
+    .option.selected { border-color: #2196f3; background: #e3f2fd; }
+    .option.correct { background: #c8f7c5; border-color: #4caf50; opacity: 1; }
+    .option.wrong   { background: #f7c5c5; border-color: #f44336; opacity: 1; }
+    #status { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Презентация</h2>
+  <div id="question" class="question">Подключение...</div>
+  <div id="options"></div>
+  <div id="status"></div>
+
+<script>
+// 1. Единое состояние приложения вместо хранения данных в классах HTML
+const state = {
+  questionId: null,
+  questionText: "Подключение...",
+  options: [],
+  selectedAnswer: null,
+  correctAnswer: null,
+  isAnswered: false,
+  statusText: ""
+};
+
+const qEl = document.getElementById("question");
+const optEl = document.getElementById("options");
+const statusEl = document.getElementById("status");
+
+// 2. Поддержка HTTPS (wss) при деплое FastAPI за Nginx/Traefik
+const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+const ws = new WebSocket(`${protocol}//${location.host}/ws`);
+
+ws.onopen = () => console.log("WS connected");
+
+ws.onclose = () => {
+  state.statusText = "⚠️ Соединение с сервером потеряно. Обновите страницу.";
+  render();
+};
+
+ws.onerror = () => {
+  state.statusText = "⚠️ Ошибка подключения к WebSocket.";
+  render();
+};
+
+// 3. Делегирование событий: один обработчик на родителя вместо кучи обработчиков на кнопки
+optEl.addEventListener("click", (event) => {
+  const btn = event.target.closest(".option");
+  if (!btn || state.isAnswered || ws.readyState !== WebSocket.OPEN) return;
+
+  const answer = btn.dataset.value;
+  state.isAnswered = true;
+  state.selectedAnswer = answer;
+
+  render(); // Перерисовываем UI на основе нового состояния
+
+  ws.send(JSON.stringify({
+    type: "answer",
+    question_id: state.questionId,
+    answer: answer
+  }));
+});
+
+// 4. Обработка входящих сообщений меняет ТОЛЬКО state и вызывает render()
+ws.onmessage = (event) => {
+  const msg = JSON.parse(event.data);
+
+  switch (msg.type) {
+    case "question":
+      state.questionId = msg.id;
+      state.questionText = msg.text;
+      state.options = msg.options;
+      state.selectedAnswer = null;
+      state.correctAnswer = null;
+      state.isAnswered = false;
+      state.statusText = "";
+      break;
+
+    case "result":
+      state.correctAnswer = msg.correct_answer;
+      state.statusText = msg.correct
+        ? `✅ Верно! Счёт: ${msg.score}`
+        : `❌ Неверно. Правильный ответ: ${msg.correct_answer}. Счёт: ${msg.score}`;
+      break;
+
+    case "finish":
+      state.questionText = "Готово!";
+      state.options = [];
+      state.statusText = `Итог: ${msg.score} из ${msg.total}`;
+      break;
+
+    case "error":
+      state.statusText = msg.message;
+      break;
+  }
+
+  render();
+};
+
+// 5. Единая функция отрисовки (Single Source of Truth)
+function render() {
+  qEl.textContent = state.questionText;
+  statusEl.textContent = state.statusText;
+  optEl.innerHTML = "";
+
+  state.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.textContent = opt;
+    btn.dataset.value = opt;
+    btn.disabled = state.isAnswered;
+
+    // Логика подсветки зависит строго от данных в state
+    if (state.correctAnswer !== null) {
+      if (opt === state.correctAnswer) {
+        btn.classList.add("correct");
+      } else if (opt === state.selectedAnswer) {
+        btn.classList.add("wrong");
+      }
+    } else if (opt === state.selectedAnswer) {
+      btn.classList.add("selected");
+    }
+
+    optEl.appendChild(btn);
+  });
+}
+</script>
+</body>
+</html>
