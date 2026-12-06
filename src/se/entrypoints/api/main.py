@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import jwt
 from fastapi import (
@@ -135,11 +135,14 @@ async def logout() -> RedirectResponse:
     return res
 
 
+CurrentWsUser = Annotated[User, Depends(get_current_ws_user)]
+
+
 # FIXME: Fix type ignore
 @app.websocket('/ws')
 async def websocket_quiz(
     websocket: WebSocket,
-    user: User = Depends(get_current_ws_user),  # noqa
+    user: CurrentWsUser,
 ) -> None:
     await websocket.accept()
     session = QuizSession(

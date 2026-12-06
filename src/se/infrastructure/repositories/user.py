@@ -14,17 +14,17 @@ class User:
     question_timeout: float = 15.0
 
 
-# Контракт для продакшена: любой репозиторий (InMemory или Postgres)
-# обязан иметь эти методы
 class UserRepository(Protocol):
     async def get_by_id(self, user_id: int) -> User | None: ...
     async def get_by_username(self, username: str) -> User | None: ...
     async def create(
-        self, username: str, password_hash: str, timeout: float
+        self,
+        username: str,
+        password_hash: str,
+        timeout: float,
     ) -> User: ...
 
 
-# Реализация в памяти (для старта без поднятия БД)
 class InMemoryUserRepository:
     def __init__(self) -> None:
         self._users: dict[int, User] = {
@@ -35,7 +35,10 @@ class InMemoryUserRepository:
                 question_timeout=5.0,
             ),
             2: User(
-                2, 'bob', password_hasher.hash('123456'), question_timeout=15.0
+                2,
+                'bob',
+                password_hasher.hash('123456'),
+                question_timeout=15.0,
             ),
         }
         self._next_id = 3
