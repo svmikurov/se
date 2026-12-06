@@ -7,6 +7,7 @@ __all__ = [
     'HasAdd',
     'TermRepositoryProto',
     'CardRepositoryProto',
+    'QuestionRepository',
 ]
 
 from .protocols import (
@@ -14,5 +15,6 @@ from .protocols import (
     HasAdd,
     HasList,
     PresentationUseCaseProto,
+    QuestionRepository,
     TermRepositoryProto,
 )

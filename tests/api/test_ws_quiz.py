@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from se.entrypoints.api.main import app, get_repository
 from tests.fakes.repositories import FakeQuestionRepository
 
-ASYNCIO_SLEEP_PATCH_PATH = 'se.entrypoints.api.service.asyncio.sleep'
+ASYNCIO_SLEEP_PATCH_PATH = 'se.application.presentation.service.asyncio.sleep'
 
 
 class FakeTransport:

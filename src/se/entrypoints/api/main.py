@@ -3,10 +3,9 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 
+from se.application.presentation import QuestionRepository
+from se.application.presentation.service import QuizSession
 from se.infrastructure.repositories.question import InMemoryQuestionRepository
-
-from .protocols import QuestionRepository
-from .service import QuizSession
 
 app = FastAPI(title='Quiz App')
 BASE_DIR = Path(__file__).resolve().parent

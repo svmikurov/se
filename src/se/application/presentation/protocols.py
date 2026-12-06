@@ -1,6 +1,6 @@
 from typing import Any, Protocol
 
-from se.domain import Displayed
+from se.domain import Displayed, Question
 
 # Use cases
 
@@ -33,3 +33,7 @@ class TermRepositoryProto[Item](
 
 class CardRepositoryProto[Item, Card](Protocol):
     def get_card(self, item: Item) -> Card: ...
+
+
+class QuestionRepository(Protocol):
+    async def get_all(self) -> list[Question]: ...
