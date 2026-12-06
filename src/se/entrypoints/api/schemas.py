@@ -19,11 +19,13 @@ class QuestionEvent(BaseModel):
     id: int
     text: str
     options: list[str]
+    time_limit: float
 
 
 class ResultEvent(BaseModel):
     type: Literal['result'] = 'result'
     correct: bool
+    timeout: bool = False
     correct_answer: str
     score: int
 

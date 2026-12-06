@@ -56,6 +56,7 @@ def test_full_quiz_flow(client: TestClient) -> None:
         assert res1 == {
             'type': 'result',
             'correct': True,
+            'timeout': False,
             'correct_answer': '4',
             'score': 1,
         }
@@ -68,6 +69,7 @@ def test_full_quiz_flow(client: TestClient) -> None:
         assert res2 == {
             'type': 'result',
             'correct': False,
+            'timeout': False,
             'correct_answer': 'Париж',
             'score': 1,
         }

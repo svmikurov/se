@@ -21,9 +21,13 @@ class QuizSession:
         self,
         transport: QuizTransport,
         repository: QuestionRepository,
+        question_timeout: float = 3.0,
+        answer_timeout: float = 3.0,
     ) -> None:
         self._transport: QuizTransport = transport
         self._repository: QuestionRepository = repository
+        self._question_timeout: float = question_timeout
+        self._answer_timeout: float = answer_timeout
         self._score: int = 0
 
     async def run(self) -> None:
@@ -31,11 +35,18 @@ class QuizSession:
 
         for question in questions:
             await self._send_question(question)
-            answer_msg: AnswerMessage = await self._wait_valid_answer(
-                question.id
-            )
-            await self._process_answer(question, answer_msg.answer)
-            await asyncio.sleep(1.5)
+
+            try:
+                answer_msg: AnswerMessage = await asyncio.wait_for(
+                    self._wait_valid_answer(question.id),
+                    timeout=self._question_timeout,
+                )
+                await self._process_answer(question, answer_msg.answer)
+
+            except asyncio.TimeoutError:
+                await self._process_timeout(question)
+
+            await asyncio.sleep(self._answer_timeout)
 
         await self._send_finish(total=len(questions))
 
@@ -47,6 +58,7 @@ class QuizSession:
             id=question.id,
             text=question.text,
             options=shuffled_options,
+            time_limit=self._question_timeout,
         )
         await self._transport.send_json(event.model_dump())
 
@@ -76,6 +88,19 @@ class QuizSession:
 
         event = ResultEvent(
             correct=is_correct,
+            timeout=False,
+            correct_answer=question.correct,
+            score=self._score,
+        )
+        await self._transport.send_json(event.model_dump())
+
+    async def _process_timeout(
+        self,
+        question: Question,
+    ) -> None:
+        event = ResultEvent(
+            correct=False,
+            timeout=True,
             correct_answer=question.correct,
             score=self._score,
         )
