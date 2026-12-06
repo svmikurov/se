@@ -1,15 +1,7 @@
-from dataclasses import dataclass
+from se.domain import Question
 
 
-@dataclass(frozen=True)
-class Question:
-    id: int
-    text: str
-    options: list[str]
-    correct: str
-
-
-class QuestionRepository:
+class InMemoryQuestionRepository:
     def __init__(self) -> None:
         self._questions = [
             Question(
@@ -42,5 +34,5 @@ class QuestionRepository:
             ),
         ]
 
-    def get_all(self) -> list[Question]:
+    async def get_all(self) -> list[Question]:
         return self._questions

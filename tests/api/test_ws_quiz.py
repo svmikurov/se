@@ -10,21 +10,21 @@ import pytest
 from fastapi.testclient import TestClient
 
 from se.entrypoints.api.main import app, get_repository
-from se.entrypoints.api.repository import Question, QuestionRepository
+from tests.fakes.repositories import FakeQuestionRepository
+
+ASYNCIO_SLEEP_PATCH_PATH = 'se.entrypoints.api.service.asyncio.sleep'
 
 
-# 1. Создаём тестовый репозиторий с фиксированными вопросами
-class FakeQuestionRepository(QuestionRepository):
-    def get_all(self) -> list[Question]:
-        return [
-            Question(id=1, text='2 + 2?', options=['3', '4'], correct='4'),
-            Question(
-                id=2,
-                text='Столица Франции?',
-                options=['Париж', 'Рим'],
-                correct='Париж',
-            ),
-        ]
+class FakeTransport:
+    def __init__(self, incoming_messages: list[dict[str, object]]) -> None:
+        self.incoming = iter(incoming_messages)
+        self.sent: list[dict[str, object]] = []
+
+    async def send_json(self, data: dict[str, object]) -> None:
+        self.sent.append(data)
+
+    async def receive_json(self) -> dict[str, object]:
+        return next(self.incoming)
 
 
 # 2. Фикстура клиента: подменяем зависимость
@@ -32,7 +32,7 @@ class FakeQuestionRepository(QuestionRepository):
 @pytest.fixture
 def client() -> Generator[TestClient]:
     app.dependency_overrides[get_repository] = lambda: FakeQuestionRepository()
-    with patch('se.entrypoints.api.service.asyncio.sleep', new=AsyncMock()):
+    with patch(ASYNCIO_SLEEP_PATCH_PATH, new=AsyncMock()):
         with TestClient(app) as test_client:
             yield test_client
     app.dependency_overrides.clear()

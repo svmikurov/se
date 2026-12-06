@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from se.domain.values import Card
+from se.domain import Card
 
 
 class PresentationSchema(BaseModel):

@@ -14,6 +14,7 @@ __all__ = [
     'PresentationProto',
     #
     # === Implementation ===
+    'Question',
     'Card',
     'Term',
     'PresentationDomain',
@@ -22,12 +23,14 @@ __all__ = [
     'NoItemsForExercise',
 ]
 
-from .entities import (
-    PresentationDomain,
-    Term,
-)
 from .exceptions import (
     NoItemsForExercise,
+)
+from .models import (
+    Card,
+    PresentationDomain,
+    Question,
+    Term,
 )
 from .protocols import (
     Displayed,
@@ -40,7 +43,4 @@ from .protocols import (
     HasQuestion,
     Learnable,
     PresentationProto,
-)
-from .values import (
-    Card,
 )

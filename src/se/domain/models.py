@@ -5,6 +5,18 @@ from .protocols import Learnable
 
 
 @dataclass(frozen=True, slots=True)
+class Case:
+    definition_id: int
+    meaning_id: int
+
+
+@dataclass(frozen=True, slots=True)
+class Card:
+    definition: str
+    meaning: str
+
+
+@dataclass(frozen=True, slots=True)
 class Term:
     id: int
     definition_id: int
@@ -18,3 +30,11 @@ class PresentationDomain:
             raise NoItemsForExercise
         term = items[-1]
         return term
+
+
+@dataclass(frozen=True, slots=True)
+class Question:
+    id: int
+    text: str
+    options: list[str]
+    correct: str

@@ -1,10 +1,12 @@
 import asyncio
 import random
 
-from fastapi import WebSocket
 from pydantic import ValidationError
 
-from .repository import Question
+from se.domain import Question
+from se.infrastructure.transport import QuizTransport
+
+from .protocols import QuestionRepository
 from .schemas import (
     AnswerMessage,
     ErrorEvent,
@@ -17,21 +19,25 @@ from .schemas import (
 class QuizSession:
     def __init__(
         self,
-        websocket: WebSocket,
-        questions: list[Question],
+        transport: QuizTransport,
+        repository: QuestionRepository,
     ) -> None:
-        self._ws = websocket
-        self._questions = questions
-        self._score = 0
+        self._transport: QuizTransport = transport
+        self._repository: QuestionRepository = repository
+        self._score: int = 0
 
     async def run(self) -> None:
-        for question in self._questions:
+        questions: list[Question] = await self._repository.get_all()
+
+        for question in questions:
             await self._send_question(question)
-            answer_msg = await self._wait_valid_answer(question.id)
+            answer_msg: AnswerMessage = await self._wait_valid_answer(
+                question.id
+            )
             await self._process_answer(question, answer_msg.answer)
             await asyncio.sleep(1.5)
 
-        await self._send_finish()
+        await self._send_finish(total=len(questions))
 
     async def _send_question(self, question: Question) -> None:
         shuffled_options: list[str] = random.sample(
@@ -42,11 +48,11 @@ class QuizSession:
             text=question.text,
             options=shuffled_options,
         )
-        await self._ws.send_json(event.model_dump())
+        await self._transport.send_json(event.model_dump())
 
     async def _wait_valid_answer(self, expected_id: int) -> AnswerMessage:
         while True:
-            raw_data = await self._ws.receive_json()
+            raw_data = await self._transport.receive_json()
             try:
                 msg = AnswerMessage.model_validate(raw_data)
             except ValidationError:
@@ -73,12 +79,12 @@ class QuizSession:
             correct_answer=question.correct,
             score=self._score,
         )
-        await self._ws.send_json(event.model_dump())
+        await self._transport.send_json(event.model_dump())
 
-    async def _send_finish(self) -> None:
-        event = FinishEvent(score=self._score, total=len(self._questions))
-        await self._ws.send_json(event.model_dump())
+    async def _send_finish(self, total: int) -> None:
+        event = FinishEvent(score=self._score, total=total)
+        await self._transport.send_json(event.model_dump())
 
     async def _send_error(self, message: str) -> None:
         event = ErrorEvent(message=message)
-        await self._ws.send_json(event.model_dump())
+        await self._transport.send_json(event.model_dump())
