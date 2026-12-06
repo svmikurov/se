@@ -8,6 +8,9 @@ __all__ = [
     'TermRepositoryProto',
     'CardRepositoryProto',
     'QuestionRepository',
+    #
+    # Sessions
+    'QuizSession',
 ]
 
 from .protocols import (
@@ -17,4 +20,7 @@ from .protocols import (
     PresentationUseCaseProto,
     QuestionRepository,
     TermRepositoryProto,
+)
+from .sessions import (
+    QuizSession,
 )

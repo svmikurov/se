@@ -17,6 +17,8 @@ from .schemas import (
 
 
 class QuizSession:
+    """Test exercise session."""
+
     def __init__(
         self,
         transport: QuizTransport,

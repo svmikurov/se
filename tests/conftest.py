@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 import pytest
 from fastapi.testclient import TestClient
 
-from se.application.presentation.main import app
+from se.application.exercise.main import app
 
 if TYPE_CHECKING:
     from typing import Callable, Generator

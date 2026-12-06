@@ -1,5 +1,7 @@
 # API
 
+API рендерит html страницу и предоставляет веб сокет ендпойнт для теста
+
 > Временная реализация API:
 > - для изучения FastAPI
 > - для тестирования разрабатываемого функционала
@@ -7,5 +9,5 @@
 > - HTML и JS сгенерированы посредством ИИ
 
 ```bash
-make api-presentation   # Run presentation server
+make api-test   # Run test server
 ```
