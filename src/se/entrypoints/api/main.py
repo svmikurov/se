@@ -1,34 +1,85 @@
 from pathlib import Path
+from typing import Any
 
+import jwt
 from fastapi import (
+    Cookie,
     Depends,
     FastAPI,
     HTTPException,
     Response,
     WebSocket,
     WebSocketDisconnect,
+    WebSocketException,
     status,
 )
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from se.application.exercise import QuestionRepository, QuizSession
-from se.application.exercise.schemas import LoginRequest
+from se.application.exercise import QuizSession
+from se.application.users import AuthData
 from se.infrastructure.repositories.question import InMemoryQuestionRepository
+from se.infrastructure.repositories.user import (
+    InMemoryUserRepository,
+    User,
+    UserRepository,
+    password_hasher,
+)
 
 from .auth import (
     COOKIE_NAME,
-    USERS_DB,
-    create_access_token,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR: Path = BASE_DIR / 'templates'
 
+SECRET_KEY = 'f623bc7764e9730bec57850d6e877d0b04aff645c24014e90ef557f93ef82484'
+
 app = FastAPI(title='Quiz App')
+
+
+# Utility methods
+# ===============
+
+_user_repo = InMemoryUserRepository()
+
+
+def get_user_repo() -> UserRepository:
+    return _user_repo
 
 
 def get_repository() -> InMemoryQuestionRepository:
     return InMemoryQuestionRepository()
+
+
+# Вспомогательная логика аутентификации
+
+
+def _set_cookie(response: Response, user_id: int) -> None:
+    token = jwt.encode({'sub': str(user_id)}, SECRET_KEY, algorithm='HS256')
+    response.set_cookie(COOKIE_NAME, str(token), httponly=True, samesite='lax')
+
+
+async def get_current_ws_user(
+    quiz_session: str | None = Cookie(default=None, alias=COOKIE_NAME),
+    repo: UserRepository = Depends(get_user_repo),  # noqa
+) -> User:
+    if not quiz_session:
+        raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)
+    try:
+        payload: dict[str, Any] = jwt.decode(
+            quiz_session, SECRET_KEY, algorithms=['HS256']
+        )
+        user = await repo.get_by_id(int(payload['sub']))
+    except Exception:
+        user = None
+
+    if user is None:
+        raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION)
+    return user
+
+
+# Rooters
+# =======
 
 
 @app.get('/', response_class=HTMLResponse)
@@ -42,44 +93,61 @@ async def get_login_page() -> str:
     return (TEMPLATES_DIR / 'login.html').read_text(encoding='utf-8')
 
 
+@app.post('/register', status_code=status.HTTP_201_CREATED)
+async def register(
+    data: AuthData,
+    response: Response,
+    repo: UserRepository = Depends(get_user_repo),  # noqa
+) -> dict[str, str]:
+    username = data.username.strip().lower()
+    if await repo.get_by_username(username):
+        raise HTTPException(status_code=400, detail='Имя занято')
+
+    user = await repo.create(
+        username, password_hasher.hash(data.password), data.question_timeout
+    )
+    _set_cookie(response, user.id)
+    return {'username': user.username}
+
+
 @app.post('/login')
-async def login(data: LoginRequest, response: Response) -> dict[str, str]:
-    key = data.username.lower().strip()
-    if key not in USERS_DB:
+async def login(
+    data: AuthData,
+    response: Response,
+    repo: UserRepository = Depends(get_user_repo),  # noqa
+) -> dict[str, str]:
+    user = await repo.get_by_username(data.username.strip().lower())
+    if not user or not password_hasher.verify(
+        data.password, user.password_hash
+    ):
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail='Пользователь не найден',
+            status_code=401, detail='Неверный логин или пароль'
         )
 
-    token = create_access_token(key)
-    response.set_cookie(
-        key=COOKIE_NAME,
-        value=str(token),
-        httponly=True,  # Защита от доступа из JS (XSS)
-        samesite='lax',  # Защита от CSRF
-        max_age=7200,
-    )
-    return {'status': 'ok', 'username': USERS_DB[key].username}
+    _set_cookie(response, user.id)
+    return {'username': user.username}
 
 
 @app.get('/logout')
 async def logout() -> RedirectResponse:
-    response = RedirectResponse(
-        url='/login', status_code=status.HTTP_302_FOUND
-    )
-    response.delete_cookie(key=COOKIE_NAME)
-    return response
+    res = RedirectResponse('/login', status_code=status.HTTP_302_FOUND)
+    res.delete_cookie(COOKIE_NAME)
+    return res
 
 
 # FIXME: Fix type ignore
 @app.websocket('/ws')
 async def websocket_quiz(
     websocket: WebSocket,
-    repo: QuestionRepository = Depends(get_repository),  # noqa: B008
+    user: User = Depends(get_current_ws_user),  # noqa
 ) -> None:
     await websocket.accept()
-    session = QuizSession(transport=websocket, repository=repo)  # type: ignore[arg-type]
+    session = QuizSession(
+        transport=websocket,  # type: ignore
+        repository=get_repository(),
+        question_timeout=user.question_timeout,
+    )
     try:
         await session.run()
     except WebSocketDisconnect:
-        print('Игрок отключился до завершения викторины')
+        pass

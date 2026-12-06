@@ -3,48 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Вход — Викторина</title>
+  <title>Вход и регистрация — Викторина</title>
   <style>
-    body { font-family: sans-serif; max-width: 400px; margin: 60px auto; padding: 0 15px; }
+    body { font-family: sans-serif; max-width: 400px; margin: 50px auto; padding: 0 15px; }
     .card { padding: 24px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; }
-    h2 { margin-top: 0; }
-    .btn {
-      display: block; width: 100%; padding: 12px; margin: 10px 0;
-      font-size: 1em; cursor: pointer; border: 1px solid #bbb;
-      border-radius: 6px; background: #fff; transition: background 0.15s;
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab {
+      flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px;
+      background: #fff; cursor: pointer; font-weight: bold;
     }
-    .btn:hover { background: #eef; }
-    .error { color: #d32f2f; margin-top: 12px; font-weight: bold; }
+    .tab.active { background: #2196f3; color: #fff; border-color: #2196f3; }
+    label { display: block; margin-top: 12px; font-size: 0.9em; color: #333; }
+    input {
+      width: 100%; box-sizing: border-box; padding: 10px; margin-top: 4px;
+      border: 1px solid #ccc; border-radius: 6px; font-size: 1em;
+    }
+    .submit-btn {
+      width: 100%; padding: 12px; margin-top: 20px; font-size: 1em;
+      background: #4caf50; color: #fff; border: none; border-radius: 6px; cursor: pointer;
+    }
+    .submit-btn:hover { background: #43a047; }
+    .error { color: #d32f2f; margin-top: 12px; font-size: 0.95em; font-weight: bold; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>Вход в викторину</h2>
-    <p>Выберите профиль для старта:</p>
-    <button type="button" class="btn" onclick="login('alice')">Alice (5 сек на вопрос)</button>
-    <button type="button" class="btn" onclick="login('bob')">Bob (15 сек на вопрос)</button>
-    <div id="error" class="error"></div>
+    <div class="tabs">
+      <button type="button" id="tab-login" class="tab active" onclick="switchMode('login')">Вход</button>
+      <button type="button" id="tab-register" class="tab" onclick="switchMode('register')">Регистрация</button>
+    </div>
+
+    <form id="auth-form">
+      <label>Имя пользователя
+        <input type="text" id="username" required minlength="3" maxlength="50">
+      </label>
+
+      <label>Пароль
+        <input type="password" id="password" required minlength="6">
+      </label>
+
+      <div id="timeout-field" class="hidden">
+        <label>Таймер на вопрос (от 3 до 60 сек)
+          <input type="number" id="timeout" value="15" min="3" max="60" step="1">
+        </label>
+      </div>
+
+      <button type="submit" id="submit-btn" class="submit-btn">Войти</button>
+      <div id="error" class="error"></div>
+    </form>
   </div>
 
 <script>
+let mode = "login";
 const errorEl = document.getElementById("error");
 
-async function login(username) {
+function switchMode(newMode) {
+  mode = newMode;
+  errorEl.textContent = "";
+  document.getElementById("tab-login").classList.toggle("active", mode === "login");
+  document.getElementById("tab-register").classList.toggle("active", mode === "register");
+  document.getElementById("timeout-field").classList.toggle("hidden", mode === "login");
+  document.getElementById("submit-btn").textContent = mode === "login" ? "Войти" : "Создать аккаунт";
+}
+
+document.getElementById("auth-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
   errorEl.textContent = "";
 
-  const res = await fetch("/login", {
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+  const payload = { username, password };
+
+  if (mode === "register") {
+    payload.question_timeout = Number(document.getElementById("timeout").value);
+  }
+
+  const endpoint = mode === "login" ? "/login" : "/register";
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username })
+    body: JSON.stringify(payload)
   });
 
   if (res.ok) {
     window.location.href = "/";
   } else {
     const data = await res.json().catch(() => ({}));
-    errorEl.textContent = data.detail || "Ошибка авторизации";
+    errorEl.textContent = Array.isArray(data.detail)
+      ? data.detail[0].msg
+      : (data.detail || "Ошибка авторизации");
   }
-}
+});
 </script>
 </body>
 </html>

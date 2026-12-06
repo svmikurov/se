@@ -24,6 +24,7 @@
       "fastapi",
       "pydantic",
       "respx",
+      "pwdlib",
       // Pytest
       "pytest",
       "pytestmark",
@@ -50,6 +51,9 @@
       "endfor",
       "makemessages",
       "compilemessages",
+      // Russian
+      "продакшена",
+      "Инмемори"
     ],
     "ignorePaths": [
         "**/node_modules/**",
