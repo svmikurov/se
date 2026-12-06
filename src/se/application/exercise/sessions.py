@@ -48,6 +48,8 @@ class QuizSession:
             except asyncio.TimeoutError:
                 await self._process_timeout(question)
 
+            # Пользователю предоставляется время для
+            # ознакомления с верным ответом и счетом.
             await asyncio.sleep(self._answer_timeout)
 
         await self._send_finish(total=len(questions))

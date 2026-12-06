@@ -9,6 +9,13 @@ class PresentationSchema(BaseModel):
     presentation: Card
 
 
+# Authentication schemas
+
+
+class LoginRequest(BaseModel):
+    username: str
+
+
 # Входящее сообщение от клиента
 
 
