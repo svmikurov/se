@@ -25,13 +25,20 @@ Self-education project
 .envs/      # Project environments
 compose/    # Docker compose files
 docker/     # Dockerfiles
-docs/
+docs/       # Project documentation
+  arch/       # Architecture
+    c4/         # C4 schemas
+    dynamic/    # Dynamic diagrams
+  source/     # Sphinx documentation source
 src/
   se/
-    application/      # Microservices
-      presentation/
+    application/
+      exercise/
+      users/
     domain/
     entrypoints/
+      api/            # API (FastAPI)
+        templates/      # HTML templates for API responses
       web/            # WEB Backend for frontend
         config/         # Django framework configuration
         handlers/       # Request handlers (BFF component)
@@ -44,6 +51,8 @@ src/
       api_clients/    # Services API clients
       repositories/
 tests/
+  api/
+  fakes/
   services/   # Microservices tests
   web/        # WEB BFF tests
     e2e/        # Playwright (browser, DOM) tests
