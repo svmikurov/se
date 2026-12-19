@@ -2,7 +2,7 @@
 # Makefile commands
 # =============================================================================
 
-include .envs/db.admin
+-include .envs/db.admin
 
 include tools/make/docs.mk
 include tools/make/app.mk
