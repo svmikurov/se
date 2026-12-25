@@ -38,7 +38,9 @@ src/
     domain/
     entrypoints/
       api/            # API (FastAPI)
+        routers/        # API routers
         templates/      # HTML templates for API responses
+        main.py         # API main entrypoint
       web/            # WEB Backend for frontend
         config/         # Django framework configuration
         handlers/       # Request handlers (BFF component)
