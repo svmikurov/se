@@ -1,5 +1,5 @@
 __all__ = [
-    'AuthData',
+    'User',
 ]
 
-from .schemas import AuthData
+from .schemas import User

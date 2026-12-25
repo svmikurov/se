@@ -11,7 +11,6 @@ class User:
     id: int
     username: str
     password_hash: str
-    question_timeout: float = 15.0
 
 
 class UserRepository(Protocol):
@@ -32,13 +31,11 @@ class InMemoryUserRepository:
                 1,
                 'alice',
                 password_hasher.hash('123456'),
-                question_timeout=5.0,
             ),
             2: User(
                 2,
                 'bob',
                 password_hasher.hash('123456'),
-                question_timeout=15.0,
             ),
         }
         self._next_id = 3
@@ -51,10 +48,8 @@ class InMemoryUserRepository:
             (u for u in self._users.values() if u.username == username), None
         )
 
-    async def create(
-        self, username: str, password_hash: str, timeout: float
-    ) -> User:
-        user = User(self._next_id, username, password_hash, timeout)
+    async def create(self, username: str, password_hash: str) -> User:
+        user = User(self._next_id, username, password_hash)
         self._users[self._next_id] = user
         self._next_id += 1
         return user
