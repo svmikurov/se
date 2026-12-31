@@ -11,6 +11,7 @@
       "PYTHONDONTWRITEBYTECODE",
       "PYTHONPATH",
       // Dependencies
+      "asyncio",
       "venv",
       "mypy",
       "pyflakes",
@@ -25,6 +26,7 @@
       "pydantic",
       "respx",
       "pwdlib",
+      "pyjwt",
       // Pytest
       "pytest",
       "pytestmark",
