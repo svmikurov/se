@@ -11,4 +11,7 @@ def test_index(client: TestClient) -> None:
     response = client.get('/')
 
     assert response.status_code == HTTPStatus.OK
-    assert response.json() == {'message': 'Hello word!'}
+    assert response.json() == {
+        'message': 'Hello word!',
+        'full_name': 'no user yet',
+    }
