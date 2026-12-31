@@ -1,0 +1,13 @@
+from typing import Protocol
+
+from .models import UserInDB
+
+
+class UserRepository(Protocol):
+    async def create(self, username: str, password_hash: str) -> UserInDB: ...
+    async def get_by_id(self, user_id: int) -> UserInDB | None: ...
+    async def get_by_username(self, username: str) -> UserInDB | None: ...
+
+
+class AuthServiceProto(Protocol):
+    async def authenticate(self, username: str, password: str) -> UserInDB: ...

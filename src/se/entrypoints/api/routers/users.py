@@ -1,29 +1,18 @@
 """Users API routers."""
 
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
 
-USERS: list[dict[str, str]] = [{'username': 'Sergei'}, {'username': 'Anna'}]
-MY_NAME = 'Sergei'
+from fastapi import APIRouter, Depends
+
+from se.application.users import UserBase
+
+from ..deps.security import get_current_active_user
+
+CurrentActiveUserDep = Annotated[UserBase, Depends(get_current_active_user)]
 
 router = APIRouter()
 
 
-@router.get('/users/')
-def read_users() -> list[dict[str, str]]:
-    return USERS
-
-
-@router.get('/users/me/')
-def reade_users_me() -> dict[str, str]:
-    user = next((u for u in USERS if u['username'] == MY_NAME), None)
-    if user is None:
-        raise HTTPException(status_code=404, detail='User not found')
-    return {'username': user['username']}
-
-
-@router.get('/users/{username}')
-def read_user(username: str) -> dict[str, str]:
-    user = next((u for u in USERS if u['username'] == username), None)
-    if user is None:
-        raise HTTPException(status_code=404, detail='User not found')
-    return {'username': user['username']}
+@router.get('/users/me')
+async def reade_users_me(user: CurrentActiveUserDep) -> UserBase:
+    return user
