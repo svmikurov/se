@@ -10,9 +10,9 @@ from ..deps.security import get_current_active_user
 
 CurrentActiveUserDep = Annotated[UserBase, Depends(get_current_active_user)]
 
-router = APIRouter()
+router = APIRouter(prefix='/users')
 
 
-@router.get('/users/me')
+@router.get('/me')
 async def reade_users_me(user: CurrentActiveUserDep) -> UserBase:
     return user
