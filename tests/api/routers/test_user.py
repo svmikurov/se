@@ -8,7 +8,18 @@ from se.entrypoints.api.main import container
 
 
 @pytest.mark.asyncio
-async def test_users_me(
+def test_create(
+    client: TestClient,
+    in_memory_user_repo: UserRepository,
+) -> None:
+    with container.user_repo.override(in_memory_user_repo):
+        response = client.post('/users')
+        
+        assert response.status_code == HTTPStatus.CREATED
+
+
+@pytest.mark.asyncio
+async def test_me(
     client: TestClient,
     in_memory_user_repo: UserRepository,
     valid_token: bytes,
