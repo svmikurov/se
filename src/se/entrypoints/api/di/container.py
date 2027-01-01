@@ -1,12 +1,15 @@
 from dependency_injector import containers, providers
 
-from se.application.users import AuthService
-from se.application.users.uc import CreateUserUseCase, UpdateUserUseCase
-from se.application.users.uow import InMemoryUserUoW
+from se.application.users import (
+    AuthService,
+    CreateUserUseCase,
+    InMemoryUserUoW,
+    UpdateUserUseCase,
+)
 from se.infrastructure.repositories.users import InMemoryUserRepository
 
 
-class MainContainer(containers.DeclarativeContainer):
+class ApiContainer(containers.DeclarativeContainer):
     # Repositories
     user_repo = providers.Factory(
         InMemoryUserRepository,

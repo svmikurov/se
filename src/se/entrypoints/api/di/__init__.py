@@ -1,12 +1,12 @@
 __all__ = (
-    'MainContainer',
+    'ApiContainer',
     'AuthServiceDep',
     'CreateUserUseCaseDep',
     'UpdateUserUseCaseDep',
     'UserRepoDep',
 )
 
-from .container import MainContainer
+from .container import ApiContainer
 from .factories import (
     AuthServiceDep,
     CreateUserUseCaseDep,

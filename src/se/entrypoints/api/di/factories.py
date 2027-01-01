@@ -12,14 +12,14 @@ from se.application.users.uc import (
     UpdateUserUseCaseProto,
 )
 
-from .container import MainContainer
+from .container import ApiContainer
 
 
 @inject
 def get_create_user_uc(
     use_case: Annotated[
         CreateUserUseCaseProto,
-        Depends(Provide[MainContainer.create_user_uc]),
+        Depends(Provide[ApiContainer.create_user_uc]),
     ],
 ) -> CreateUserUseCaseProto:
     return use_case
@@ -35,7 +35,7 @@ CreateUserUseCaseDep = Annotated[
 def get_update_user_uc(
     use_case: Annotated[
         UpdateUserUseCaseProto,
-        Depends(Provide[MainContainer.update_user_uc]),
+        Depends(Provide[ApiContainer.update_user_uc]),
     ],
 ) -> UpdateUserUseCaseProto:
     return use_case
@@ -51,7 +51,7 @@ UpdateUserUseCaseDep = Annotated[
 def get_user_repo(
     repo: Annotated[
         GetUserByNameRepoProto,
-        Depends(Provide[MainContainer.user_repo]),
+        Depends(Provide[ApiContainer.user_repo]),
     ],
 ) -> GetUserByNameRepoProto:
     return repo
@@ -67,7 +67,7 @@ UserRepoDep = Annotated[
 def get_auth_service(
     auth_service: Annotated[
         AuthServiceProto,
-        Depends(Provide[MainContainer.auth_service]),
+        Depends(Provide[ApiContainer.auth_service]),
     ],
 ) -> AuthServiceProto:
     return auth_service

@@ -15,6 +15,11 @@ __all__ = [
     # Authentication
     'password_hash',
     'AuthService',
+    # Units ofWork
+    'InMemoryUserUoW',
+    # Use cases
+    'CreateUserUseCase',
+    'UpdateUserUseCase',
 ]
 
 from .auth import (
@@ -36,3 +41,8 @@ from .protocols import (
     UserRepoProto,
     UserUpdateProto,
 )
+from .uc import (
+    CreateUserUseCase,
+    UpdateUserUseCase,
+)
+from .uow import InMemoryUserUoW
