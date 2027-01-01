@@ -1,12 +1,13 @@
 __all__ = (
-    'ApiContainer',
+    'Container',
     'AuthServiceDep',
     'CreateUserUseCaseDep',
     'UpdateUserUseCaseDep',
     'UserRepoDep',
 )
 
-from .container import ApiContainer
+from se.entrypoints.di import Container
+
 from .factories import (
     AuthServiceDep,
     CreateUserUseCaseDep,

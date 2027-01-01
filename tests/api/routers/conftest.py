@@ -4,9 +4,12 @@ from unittest.mock import AsyncMock
 import jwt
 import pytest
 
-from se.application.users import UserInDB, UserRepoProto
-from se.application.users.auth import password_hash
-from se.application.users.uc import CreateUserUseCaseProto
+from se.application.users import (
+    CreateUserUseCaseProto,
+    UserInDB,
+    UserRepoProto,
+    password_hash,
+)
 from se.entrypoints.api.core.config import settings
 from se.entrypoints.api.deps.security import ALGORITHM
 from se.infrastructure.repositories.users import InMemoryUserRepository

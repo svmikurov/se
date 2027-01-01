@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from se.application.users import UserInDB
 from se.entrypoints.api.main import container
 
 from .conftest import USERNAME
@@ -13,7 +12,7 @@ from .conftest import USERNAME
 if TYPE_CHECKING:
     from fastapi.testclient import TestClient
 
-    from se.application.users import UserRepoProto
+    from se.application.users import UserInDB, UserRepoProto
 
 
 # Create user tests

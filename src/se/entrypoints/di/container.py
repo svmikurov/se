@@ -6,10 +6,12 @@ from se.application.users import (
     InMemoryUserUoW,
     UpdateUserUseCase,
 )
-from se.infrastructure.repositories.users import InMemoryUserRepository
+from se.infrastructure.repositories.users import (
+    InMemoryUserRepository,
+)
 
 
-class ApiContainer(containers.DeclarativeContainer):
+class Container(containers.DeclarativeContainer):
     # Repositories
     user_repo = providers.Factory(
         InMemoryUserRepository,

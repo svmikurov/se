@@ -5,21 +5,18 @@ from fastapi import Depends
 
 from se.application.users import (
     AuthServiceProto,
-    GetUserByNameRepoProto,
-)
-from se.application.users.uc import (
     CreateUserUseCaseProto,
+    GetUserByNameRepoProto,
     UpdateUserUseCaseProto,
 )
-
-from .container import ApiContainer
+from se.entrypoints.di import Container
 
 
 @inject
 def get_create_user_uc(
     use_case: Annotated[
         CreateUserUseCaseProto,
-        Depends(Provide[ApiContainer.create_user_uc]),
+        Depends(Provide[Container.create_user_uc]),
     ],
 ) -> CreateUserUseCaseProto:
     return use_case
@@ -35,7 +32,7 @@ CreateUserUseCaseDep = Annotated[
 def get_update_user_uc(
     use_case: Annotated[
         UpdateUserUseCaseProto,
-        Depends(Provide[ApiContainer.update_user_uc]),
+        Depends(Provide[Container.update_user_uc]),
     ],
 ) -> UpdateUserUseCaseProto:
     return use_case
@@ -51,7 +48,7 @@ UpdateUserUseCaseDep = Annotated[
 def get_user_repo(
     repo: Annotated[
         GetUserByNameRepoProto,
-        Depends(Provide[ApiContainer.user_repo]),
+        Depends(Provide[Container.user_repo]),
     ],
 ) -> GetUserByNameRepoProto:
     return repo
@@ -67,7 +64,7 @@ UserRepoDep = Annotated[
 def get_auth_service(
     auth_service: Annotated[
         AuthServiceProto,
-        Depends(Provide[ApiContainer.auth_service]),
+        Depends(Provide[Container.auth_service]),
     ],
 ) -> AuthServiceProto:
     return auth_service

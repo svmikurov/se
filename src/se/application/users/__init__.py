@@ -5,11 +5,16 @@ __all__ = [
     # Commands
     'CreateUserCmd',
     # Interfaces
+    # - repository
     'CreateUserRepoProto',
     'GetUserByIdRepoProto',
     'GetUserByNameRepoProto',
     'UserRepoProto',
+    # - service
     'AuthServiceProto',
+    # - use cases
+    'CreateUserUseCaseProto',
+    'UpdateUserUseCaseProto',
     # DTO interfaces
     'UserUpdateProto',
     # Authentication
@@ -43,6 +48,10 @@ from .protocols import (
 )
 from .uc import (
     CreateUserUseCase,
+    CreateUserUseCaseProto,
     UpdateUserUseCase,
+    UpdateUserUseCaseProto,
 )
-from .uow import InMemoryUserUoW
+from .uow import (
+    InMemoryUserUoW,
+)

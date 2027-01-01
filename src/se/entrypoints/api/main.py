@@ -1,10 +1,11 @@
 from fastapi import FastAPI
 
+from se.entrypoints.di import Container
+
 from .di import factories
-from .di.container import ApiContainer
 from .routers import index, login, users
 
-container = ApiContainer()
+container = Container()
 container.wire(
     modules=[
         factories,

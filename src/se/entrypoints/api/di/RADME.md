@@ -1,9 +1,28 @@
 # Dependency Injection
 
-## Components
+Пакет определяет переход управления зависимостями от библиотеки `dependency-injector`
+в управление зависимостями фреймворком `fastapi`.
 
-- Containers from the `dependency-injector` library with declared dependencies.
-- Dependency factories for the `fastapi` framework, designed for injection via `Depends()`.
+Пример:
 
-Configure the `fastapi` dependencies so that they depend on `dependency-injector`
-only within the scope of this package.
+```python
+from typing import Annotated
+from dependency_injector.wiring import Provide, inject
+from fastapi import Depends
+
+
+@inject
+def get_create_user_uc(
+    use_case: Annotated[
+        CreateUserUseCaseProto,
+        Depends(Provide[Container.create_user_uc]),
+    ],
+) -> CreateUserUseCaseProto:
+    return use_case
+
+
+CreateUserUseCaseDep = Annotated[
+    CreateUserUseCaseProto,
+    Depends(get_create_user_uc),
+]
+```
