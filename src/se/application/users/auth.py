@@ -3,14 +3,14 @@
 from pwdlib import PasswordHash
 
 from .models import UserInDB
-from .protocols import UserRepository
+from .protocols import GetUserByNameRepoProto
 
 password_hash = PasswordHash.recommended()
 
 DUMMY_HASH = password_hash.hash('dummy-password')
 
 
-def _get_password_hash(password: str) -> str:
+def get_password_hash(password: str) -> str:
     return password_hash.hash(password)
 
 
@@ -21,7 +21,7 @@ def _verify_password(plain_password: str, hashed_password: str) -> bool:
 class AuthService:
     def __init__(
         self,
-        user_repo: UserRepository,
+        user_repo: GetUserByNameRepoProto,
     ) -> None:
         self._user_repo = user_repo
 

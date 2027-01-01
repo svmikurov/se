@@ -1,21 +1,14 @@
 from datetime import timedelta
 from typing import Annotated
 
-from dependency_injector.wiring import Provide, inject
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
-from se.application.users import AuthServiceProto
-
 from ..core.config import settings
 from ..deps import security
-from ..di import MainContainer
+from ..di import AuthServiceDep
 from ..models import Token
 
-AuthServiceDep = Annotated[
-    AuthServiceProto,
-    Depends(Provide[MainContainer.auth_service]),
-]
 FormDataDep = Annotated[
     OAuth2PasswordRequestForm,
     Depends(),
@@ -39,7 +32,6 @@ def _unauthorized() -> HTTPException:
 
 
 @router.post('/token')
-@inject
 async def login_access_token(
     form_data: FormDataDep,
     auth_service: AuthServiceDep,

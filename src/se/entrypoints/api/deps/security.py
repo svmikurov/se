@@ -2,29 +2,24 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 import jwt
-from dependency_injector.wiring import Provide, inject
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import ValidationError
 
-from se.application.users import UserInDB, UserRepository
+from se.application.users import UserBase, UserInDB
 
 from ..core.config import settings
-from ..di import MainContainer
+from ..di import UserRepoDep
 from ..models import TokenPayload
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='token')
+
+ALGORITHM = 'HS256'
 
 TokenDep = Annotated[
     str,
     Depends(oauth2_scheme),
 ]
-UserRepoDep = Annotated[
-    UserRepository,
-    Depends(Provide[MainContainer.user_repo]),
-]
-
-ALGORITHM = 'HS256'
 
 
 # HTTP exceptions
@@ -48,16 +43,6 @@ def _inactive_user() -> HTTPException:
 # User
 
 
-# HACK: Implement user getting
-async def get_user_by_username(token: str) -> UserInDB:
-    return UserInDB(
-        id=1,
-        username='test_user',
-        hashed_password='',
-    )
-
-
-@inject
 async def get_current_user(
     token: TokenDep,
     user_repo: UserRepoDep,
@@ -85,6 +70,8 @@ async def get_current_active_user(current_user: CurrentUserDep) -> UserInDB:
         raise _inactive_user()
     return current_user
 
+
+CurrentActiveUserDep = Annotated[UserBase, Depends(get_current_active_user)]
 
 # Password & token
 

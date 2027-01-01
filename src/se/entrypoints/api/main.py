@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from .deps import security
+from .di import factories
 from .di.container import MainContainer
 from .routers import index, login, users
 
@@ -9,6 +10,7 @@ container.wire(
     modules=[
         login,
         security,
+        factories,
     ]
 )
 

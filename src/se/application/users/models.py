@@ -9,3 +9,8 @@ class UserBase(BaseModel):
 
 class UserInDB(UserBase):
     hashed_password: str
+
+
+class UserCreate(BaseModel):
+    username: str
+    password: str

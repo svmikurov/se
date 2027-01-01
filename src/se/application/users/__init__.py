@@ -2,9 +2,16 @@ __all__ = [
     # Models
     'UserBase',
     'UserInDB',
+    # Commands
+    'CreateUserCmd',
     # Interfaces
+    'CreateUserRepoProto',
+    'GetUserByIdRepoProto',
+    'GetUserByNameRepoProto',
+    'UserRepoProto',
     'AuthServiceProto',
-    'UserRepository',
+    # DTO interfaces
+    'UserUpdateProto',
     # Authentication
     'password_hash',
     'AuthService',
@@ -14,11 +21,18 @@ from .auth import (
     AuthService,
     password_hash,
 )
+from .commands import (
+    CreateUserCmd,
+)
 from .models import (
     UserBase,
     UserInDB,
 )
 from .protocols import (
     AuthServiceProto,
-    UserRepository,
+    CreateUserRepoProto,
+    GetUserByIdRepoProto,
+    GetUserByNameRepoProto,
+    UserRepoProto,
+    UserUpdateProto,
 )
